@@ -12,7 +12,7 @@ h1{font-size:26px;line-height:1.2;margin:10px 0 6px}
 .controls input,.controls select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit}
 .controls input{flex:1 1 220px;min-width:180px}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
-.pills button,.dep button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.pills button,.dep button,.csvbtn{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
 .pills button.on,.dep button.on{background:var(--accent-dim);color:var(--accent);border-color:var(--accent)}
 .share{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;white-space:nowrap}
 .share input{accent-color:var(--accent);width:140px}

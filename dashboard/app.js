@@ -113,12 +113,14 @@ function renderQueue() {
   const el = $('queueRows');
   if (!el) return;
   const top = BOARD.filter((r) => r.status === 'pre-token')
-    .map((r) => { const n = netAt(r, deposit); return { r, net: n, per: n / hoursFor(r) }; })
+    .map((r) => { const n = netAt(r, deposit); return { r, net: n, per: n / hoursFor(r), pay: paysAfter(r, deposit) }; })
     .sort((a, b) => b.per - a.per).slice(0, 10);
   el.innerHTML = top.map((x, i) => {
-    const p = paysAfter(x.r, deposit), v = verdictAt(x.r, deposit);
-    return `<tr data-slug="${x.r.slug}"><td class="num">${i + 1}</td><td><strong>${esc(x.r.name)}</strong><span class="slug">${esc(x.r.slug)}</span></td><td class="num">${fmtUSD(scaledValue(x.r))}</td><td class="num ${x.net < 0 ? 'down' : 'up'}">${signed(x.net)}</td><td class="num">${p === null ? 'never' : p + 'd'}</td><td class="num ${x.per < 0 ? 'down' : 'up'}">${signed(x.per)}/hr</td><td><span class="verdict v${v.toLowerCase()}">${v}</span></td></tr>`;
+    const v = verdictAt(x.r, deposit);
+    return `<tr data-slug="${x.r.slug}"><td class="num">${i + 1}</td><td><strong>${esc(x.r.name)}</strong><span class="slug">${esc(x.r.slug)}</span></td><td class="num">${fmtUSD(scaledValue(x.r))}</td><td class="num ${x.net < 0 ? 'down' : 'up'}">${signed(x.net)}</td><td class="num">${x.pay === null ? 'never' : x.pay + 'd'}</td><td class="num ${x.per < 0 ? 'down' : 'up'}">${signed(x.per)}/hr</td><td><span class="verdict v${v.toLowerCase()}">${v}</span></td></tr>`;
   }).join('');
+  const bl = $('bookLine');
+  if (bl) { const s = top.reduce((n, x) => n + x.net, 0), c = top.filter((x) => x.pay !== null).length; bl.textContent = `Book: the ten above net ${signed(s)} combined at $${deposit} each; ${c} of 10 pay within a year.`; }
 }
 function renderBook() {
   if (!META) return;
@@ -282,6 +284,14 @@ function init() {
     if (shareVal) shareVal.textContent = shareEl.value + '%';
     render(); renderQueue(); renderBook(); renderScatter();
     if (openSlug) showDetail(openSlug);
+  });
+  $('csvBtn')?.addEventListener('click', () => {
+    const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const s = filtered().map((r) => [r.rank, r.slug, q(r.name), q(r.category), q(r.chains), r.tvl_usd, r.change_7d, r.age_days, r.implied_value_usd, r.grade, r.grade_score, r.status, r.watchlist | 0].join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['rank,slug,name,category,chains,tvl_usd,change_7d,age_days,implied_value_usd,grade,grade_score,status,watchlist\n' + s], { type: 'text/csv' }));
+    a.download = 'token-radar-board.csv';
+    a.click();
   });
   document.querySelectorAll('#board th').forEach((th) => {
     th.addEventListener('click', () => { const k = th.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === 'name' || k === 'category' || k === 'chains' || k === 'status' ? 1 : -1; } render(); });
